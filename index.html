@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vrat Tracker – keep track of your fasts (Ekadashi, Somvar, Navratri and more)</title>
+<meta name="description" content="Free vrat tracker: mark the days you fast, choose the vrat type, add notes, and see your monthly and yearly count. Printable and saved on your device.">
+<style>
+:root{--b:#B23A0E;--a:#F4A300;--soft:#fff3e6;--ink:#1f2333;--mu:#5f6368;--ln:#e3e5ea;--bg:#f7f7fa}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.c{max-width:900px;margin:0 auto;padding:22px 16px 40px}h1{font-size:1.65rem;line-height:1.25;margin:.2em 0 .25em;color:var(--b)}
+.lead{color:var(--mu);margin:0 0 16px}.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px;margin:0 0 14px}
+label{display:block;font-weight:600;font-size:.92rem;margin:0 0 6px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+input,select,textarea{width:100%;padding:10px 12px;font:inherit;border:1px solid #cfd4dc;border-radius:9px;background:#fff}textarea{min-height:120px}
+input:focus,select:focus,textarea:focus,button:focus{outline:2px solid var(--b);outline-offset:1px}
+button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;background:var(--b);color:#fff}button.ghost{background:var(--soft);color:var(--b)}
+.big{font-size:2.1rem;font-weight:800;color:var(--b);line-height:1.15}.note{font-size:.88rem;color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}.stat{background:var(--soft);border-radius:10px;padding:10px 12px}.stat b{display:block;font-size:1.2rem}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:7px 8px;border:1px solid var(--ln);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.best td{background:#e9f7ee;font-weight:700}
+a{color:var(--b)}.btn{display:inline-block;background:var(--b);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:9px}.btn.alt{background:var(--a);color:#2a1a00}
+.foot{font-size:.88rem;color:var(--mu);text-align:center;margin-top:18px}.hide{display:none}
+@media print{.noprint{display:none!important}body{background:#fff}.card{border:0;padding:0}.c{max-width:none;padding:0}}
+#cal{table-layout:fixed}#cal th{background:var(--soft);text-align:center}#cal td{height:62px;vertical-align:top;cursor:pointer;font-weight:700;font-size:.9rem}#cal td.on{background:var(--b);color:#fff}#cal td small{display:block;font-weight:500;font-size:.72rem;line-height:1.2}#cal td.x{cursor:default}
+</style>
+</head>
+<body>
+<div class="c">
+<h1>🪔 Vrat (Fasting) Tracker</h1>
+<p class="lead">Mark each day you keep a vrat, choose which vrat it was and add a note. See your count for the month and the year, and print the month.</p>
+<div class="card noprint"><div class="row"><div><label for="y">Year</label><input id="y" type="number" min="2000" max="2100"></div><div><label for="m">Month</label><select id="m"></select></div>
+<div><label for="vt">Vrat type for new marks</label><select id="vt"><option>Ekadashi</option><option>Somvar (Monday)</option><option>Mangalvar (Tuesday)</option><option>Guruvar (Thursday)</option><option>Shanivar (Saturday)</option><option>Purnima</option><option>Amavasya</option><option>Pradosh</option><option>Sankashti Chaturthi</option><option>Navratri</option><option>Karwa Chauth</option><option>Other</option></select></div><div><button class="ghost" id="pr" type="button">Print</button></div></div>
+<p class="note">Tap a date to mark it with the chosen vrat; tap again to remove. For exact tithi dates, check the <a href="https://hindusgod.com/festival-calendar/">festival calendar</a> or your local panchang.</p></div>
+<div class="card"><b id="ttl"></b><div class="wrap" style="margin-top:8px"><table id="cal"></table></div>
+<div class="stats"><div class="stat"><span class="note">This month</span><b id="cm">0</b></div><div class="stat"><span class="note">This year</span><b id="cy">0</b></div></div><p class="note" id="by"></p></div>
+<div class="card noprint"><b>From HindusGod</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn" href="https://hindusgod.com/mantras-and-stotras/">Mantras & stotras</a> <a class="btn alt" href="https://hindusgod.com/shop/">Tulsi malas & puja items</a> </div></div>
+<p class="foot">Free open-source tool by <a href="https://hindusgod.com/">HindusGod</a>. <a class="noprint" href="https://github.com/krisikart-design/vrat-tracker">Code on GitHub</a></p>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},MN=["January","February","March","April","May","June","July","August","September","October","November","December"],K="hg-vrat-v1",S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+MN.forEach(function(n,i){var o=document.createElement("option");o.value=i;o.textContent=n;$("m").appendChild(o)});var now=new Date();$("y").value=now.getFullYear();$("m").value=now.getMonth();
+function k(y,m,d){return y+"-"+(m+1)+"-"+d}
+function draw(){var y=+$("y").value,m=+$("m").value,first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),h="<tr>";["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(function(d){h+="<th>"+d+"</th>"});h+="</tr><tr>";
+for(var i=0;i<first;i++)h+="<td class=x></td>";for(var d=1;d<=days;d++){var v=S[k(y,m,d)];h+="<td data-d="+d+(v?" class=on":"")+">"+d+(v?"<small>"+v+"</small>":"")+"</td>";if((first+d)%7===0&&d<days)h+="</tr><tr>";}h+="</tr>";$("cal").innerHTML=h;
+var cm=0,cy=0,by={};Object.keys(S).forEach(function(x){var p=x.split("-");if(+p[0]===y){cy++;by[S[x]]=(by[S[x]]||0)+1;if(+p[1]===m+1)cm++;}});$("cm").textContent=cm;$("cy").textContent=cy;
+$("by").textContent=Object.keys(by).length?"This year: "+Object.keys(by).map(function(t){return t+" "+by[t]}).join(" · "):"";$("ttl").textContent="Vrat tracker – "+MN[m]+" "+y;}
+$("cal").addEventListener("click",function(e){var td=e.target.closest("td");if(!td||!td.dataset.d)return;var key=k(+$("y").value,+$("m").value,+td.dataset.d);if(S[key])delete S[key];else S[key]=$("vt").value;localStorage.setItem(K,JSON.stringify(S));draw();});
+$("pr").addEventListener("click",function(){window.print()});document.addEventListener("change",draw);document.addEventListener("input",draw);draw();
+})();
+</script>
+</body>
+</html>
